@@ -76,4 +76,4 @@ php vendor/bin/pint --test
 
 ## ERD dan pembagian kerja
 
-ERD tersedia di [`docs/erd.md`](docs/erd.md). Pembagian anggota dan tanggung jawab fitur perlu dilengkapi oleh tim sebelum pengumpulan karena nama anggota tidak tersedia di repository ini.
+ERD tersedia di [`docs/erd.md`](docs/erd.md). Pembagian anggota dan tanggung jawab fitur ....
