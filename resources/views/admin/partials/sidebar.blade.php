@@ -73,6 +73,15 @@
                 <span class="sidebar-label">Rak Buku</span>
             </a>
 
+            <a href="{{ route('book-transfers.index') }}"
+            class="nav-link admin-nav-link {{ request()->routeIs('book-transfers.*') ? 'active' : '' }}"
+            title="Perpindahan Rak">
+
+                <i class="bi bi-arrow-left-right"></i>
+                <span class="sidebar-label">Perpindahan Rak</span>
+            </a>
+
+
             <a href="{{ route('loans.index') }}"
                class="nav-link admin-nav-link {{ request()->routeIs('loans.*') ? 'active' : '' }}"
                title="Peminjaman">
@@ -87,6 +96,14 @@
 
                 <i class="bi bi-journal-arrow-down"></i>
                 <span class="sidebar-label">Serah Terima Buku</span>
+            </a>
+            {{-- Pengembalian Buku --}}
+            <a href="{{ route('returns.index') }}"
+                class="nav-link admin-nav-link {{ request()->routeIs('returns.*') ? 'active' : '' }}"
+                title="Pengembalian Buku">
+
+                <i class="bi bi-arrow-return-left"></i>
+                <span class="sidebar-label">Pengembalian Buku</span>
             </a>
 
         @else

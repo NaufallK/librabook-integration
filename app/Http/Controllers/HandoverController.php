@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Book;
 use App\Models\Handover;
 use App\Models\Loan;
 use Illuminate\Http\RedirectResponse;
@@ -16,9 +15,10 @@ class HandoverController extends Controller
     public function index(): View
     {
         $approvedLoans = Loan::with(['user', 'details.book'])
-            ->where('status', 'disetujui')
-            ->latest()
-            ->get();
+    ->where('status', 'disetujui')
+    ->whereDoesntHave('handover')
+    ->latest()
+    ->get();
 
         $handovers = Handover::with([
             'loan.user',
@@ -52,6 +52,11 @@ class HandoverController extends Controller
                         'Serah terima hanya boleh untuk peminjaman berstatus disetujui.'
                     );
                 }
+                if ($lockedLoan->handover()->exists()) {
+                    throw new \RuntimeException(
+                        'Peminjaman ini sudah memiliki catatan serah terima.'
+                    );
+                }
 
                 if ($lockedLoan->details->isEmpty()) {
                     throw new \RuntimeException(
@@ -59,33 +64,6 @@ class HandoverController extends Controller
                     );
                 }
 
-                // Pastikan semua buku tersedia sebelum memproses serah terima.
-                $books = [];
-
-                foreach ($lockedLoan->details as $detail) {
-                    $book = Book::whereKey($detail->book_id)
-                        ->lockForUpdate()
-                        ->firstOrFail();
-
-                    if ($book->stock_available < $detail->quantity) {
-                        throw new \RuntimeException(
-                            'Stok buku "' . $book->title . '" tidak mencukupi.'
-                        );
-                    }
-
-                    $books[] = [
-                        'book' => $book,
-                        'quantity' => $detail->quantity,
-                    ];
-                }
-
-                // Kurangi stok sesuai jumlah buku yang dipinjam.
-                foreach ($books as $item) {
-                    $item['book']->decrement(
-                        'stock_available',
-                        $item['quantity']
-                    );
-                }
 
                 $lockedLoan->update([
                     'status' => 'dipinjam',
