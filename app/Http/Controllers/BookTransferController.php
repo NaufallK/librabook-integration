@@ -5,8 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\BookTransfer;
 use App\Models\Shelf;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -29,7 +29,7 @@ class BookTransferController extends Controller
             'book',
             'fromShelf',
             'toShelf',
-            'officer'
+            'officer',
         ])
             ->latest('transferred_at')
             ->paginate(10);
@@ -75,7 +75,7 @@ class BookTransferController extends Controller
                 ->firstOrFail();
 
             // Pastikan rak tujuan aktif
-            if (!$targetShelf->status) {
+            if (! $targetShelf->status) {
                 throw ValidationException::withMessages([
                     'to_shelf_id' => 'Rak tujuan sedang tidak aktif.',
                 ]);
@@ -107,8 +107,8 @@ class BookTransferController extends Controller
             if ($newOccupiedCapacity > $targetShelf->capacity) {
                 throw ValidationException::withMessages([
                     'to_shelf_id' => 'Kapasitas rak tujuan tidak mencukupi. Sisa kapasitas: '
-                        . max(0, $targetShelf->capacity - $occupiedCapacity)
-                        . ' eksemplar.',
+                        .max(0, $targetShelf->capacity - $occupiedCapacity)
+                        .' eksemplar.',
                 ]);
             }
 

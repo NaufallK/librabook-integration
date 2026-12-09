@@ -13,12 +13,12 @@ class RoleMiddleware
      *
      * @param  Closure(Request): (Response)  $next
      */
-        public function handle(Request $request, Closure $next, string $role): Response
-        {
-            if (! $request->user() || ! $request->user()->hasRole($role)) {
-                abort(403, 'Akses ditolak.');
-            }
-
-            return $next($request);
+    public function handle(Request $request, Closure $next, string $role): Response
+    {
+        if (! $request->user() || ! $request->user()->hasRole($role)) {
+            abort(403, 'Akses ditolak.');
         }
+
+        return $next($request);
     }
+}

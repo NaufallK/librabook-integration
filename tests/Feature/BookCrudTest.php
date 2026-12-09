@@ -28,24 +28,24 @@ class BookCrudTest extends TestCase
         $shelf = Shelf::factory()->create();
 
         $response = $this->actingAs($user)->post(route('books.store'), [
-            'category_id'      => $category->id,
-            'shelf_id'         => $shelf->id,
-            'code'             => 'BK-001',
-            'isbn'             => '9786020332956',
-            'title'            => 'Clean Code',
-            'author'           => 'Robert C. Martin',
-            'publisher'        => 'Prentice Hall',
+            'category_id' => $category->id,
+            'shelf_id' => $shelf->id,
+            'code' => 'BK-001',
+            'isbn' => '9786020332956',
+            'title' => 'Clean Code',
+            'author' => 'Robert C. Martin',
+            'publisher' => 'Prentice Hall',
             'publication_year' => 2008,
-            'stock_total'      => 10,
+            'stock_total' => 10,
         ]);
 
         $response->assertRedirect(route('books.index'));
         $this->assertDatabaseHas('books', [
-            'code'            => 'BK-001',
-            'title'           => 'Clean Code',
-            'category_id'     => $category->id,
-            'shelf_id'        => $shelf->id,
-            'stock_total'     => 10,
+            'code' => 'BK-001',
+            'title' => 'Clean Code',
+            'category_id' => $category->id,
+            'shelf_id' => $shelf->id,
+            'stock_total' => 10,
             'stock_available' => 10,
         ]);
     }
@@ -54,27 +54,27 @@ class BookCrudTest extends TestCase
     {
         $user = $this->createOfficer();
         $book = Book::factory()->create([
-            'stock_total'     => 10,
+            'stock_total' => 10,
             'stock_available' => 7,
         ]);
 
         $response = $this->actingAs($user)->put(route('books.update', $book), [
-            'category_id'      => $book->category_id,
-            'shelf_id'         => $book->shelf_id,
-            'code'             => $book->code,
-            'isbn'             => $book->isbn,
-            'title'            => 'Updated Title',
-            'author'           => $book->author,
-            'publisher'        => $book->publisher,
+            'category_id' => $book->category_id,
+            'shelf_id' => $book->shelf_id,
+            'code' => $book->code,
+            'isbn' => $book->isbn,
+            'title' => 'Updated Title',
+            'author' => $book->author,
+            'publisher' => $book->publisher,
             'publication_year' => $book->publication_year,
-            'stock_total'      => 12,
+            'stock_total' => 12,
         ]);
 
         $response->assertRedirect(route('books.index'));
         $this->assertDatabaseHas('books', [
-            'id'              => $book->id,
-            'title'           => 'Updated Title',
-            'stock_total'     => 12,
+            'id' => $book->id,
+            'title' => 'Updated Title',
+            'stock_total' => 12,
             'stock_available' => 9,
         ]);
     }
@@ -83,16 +83,16 @@ class BookCrudTest extends TestCase
     {
         $user = $this->createOfficer();
         $book = Book::factory()->create([
-            'stock_total'     => 10,
+            'stock_total' => 10,
             'stock_available' => 6,
         ]);
 
         $response = $this->actingAs($user)->put(route('books.update', $book), [
             'category_id' => $book->category_id,
-            'shelf_id'    => $book->shelf_id,
-            'code'        => $book->code,
-            'title'       => $book->title,
-            'author'      => $book->author,
+            'shelf_id' => $book->shelf_id,
+            'code' => $book->code,
+            'title' => $book->title,
+            'author' => $book->author,
             'stock_total' => 3,
         ]);
 
@@ -103,7 +103,7 @@ class BookCrudTest extends TestCase
     {
         $user = $this->createOfficer();
         $book = Book::factory()->create([
-            'stock_total'     => 5,
+            'stock_total' => 5,
             'stock_available' => 5,
         ]);
 

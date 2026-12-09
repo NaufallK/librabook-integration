@@ -17,8 +17,8 @@ class ShelfController extends Controller
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
-                $q->where('code', 'like', "%{$search}%")
-                  ->orWhere('location', 'like', "%{$search}%");
+                $q->where('code', 'ilike', "%{$search}%")
+                    ->orWhere('location', 'ilike', "%{$search}%");
             });
         }
 

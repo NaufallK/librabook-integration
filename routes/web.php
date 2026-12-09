@@ -8,8 +8,9 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HandoverController;
 use App\Http\Controllers\LoanController;
-use App\Http\Controllers\ShelfController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReturnController;
+use App\Http\Controllers\ShelfController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -54,5 +55,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/loan-approvals', [LoanController::class, 'approvalIndex'])->name('loans.approvals');
         Route::patch('/loan-approvals/{loan}/approve', [LoanController::class, 'approve'])->name('loans.approve');
         Route::patch('/loan-approvals/{loan}/reject', [LoanController::class, 'reject'])->name('loans.reject');
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     });
 });

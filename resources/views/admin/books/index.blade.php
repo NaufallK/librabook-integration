@@ -254,6 +254,11 @@
                 </span>
             </div>
 
+            <form method="GET" action="{{ route('books.index') }}" class="d-flex gap-2 mb-3">
+                <input type="search" name="search" value="{{ $search ?? '' }}" class="form-control" placeholder="Cari judul, penulis, kode, atau ISBN" aria-label="Cari buku">
+                <button class="btn btn-outline-primary" type="submit"><i class="bi bi-search"></i></button>
+            </form>
+
             <div class="table-responsive">
                 <table class="table book-table align-middle">
                     <thead>

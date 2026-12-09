@@ -1,10 +1,9 @@
 <?php
 
+use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Illuminate\Http\Request;
-use App\Http\Middleware\RoleMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,13 +13,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
 
     ->withMiddleware(function (Middleware $middleware) {
-    // Mempercayai proxy Railway agar Laravel mengenali HTTPS
-    $middleware->trustProxies(at: '*');
+        // Mempercayai proxy Railway agar Laravel mengenali HTTPS
+        $middleware->trustProxies(at: '*');
 
-    $middleware->alias([
-        'role' => RoleMiddleware::class,
-    ]);
-})
+        $middleware->alias([
+            'role' => RoleMiddleware::class,
+        ]);
+    })
 
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -106,6 +106,13 @@
                 <span class="sidebar-label">Pengembalian Buku</span>
             </a>
 
+            <a href="{{ route('reports.index') }}"
+               class="nav-link admin-nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}"
+               title="Laporan">
+                <i class="bi bi-bar-chart-line-fill"></i>
+                <span class="sidebar-label">Laporan</span>
+            </a>
+
         @else
 
             {{-- MENU ANGGOTA --}}

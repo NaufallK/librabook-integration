@@ -34,8 +34,8 @@ class Book extends Model
         return $this->belongsTo(Shelf::class);
     }
 
-    public function loans(): HasMany
+    public function loanDetails(): HasMany
     {
-        return $this->hasMany(Loan::class);
+        return $this->hasMany(LoanDetail::class);
     }
 }
