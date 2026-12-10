@@ -52,16 +52,20 @@ class ReportController extends Controller
             ->limit(25)
             ->get();
 
+        $monthExpression = DB::connection()->getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m-01', loans.loan_date)"
+            : "DATE_TRUNC('month', loans.loan_date)";
+
         $monthly = DB::table('loans')
             ->leftJoin('loan_details', 'loan_details.loan_id', '=', 'loans.id')
             ->leftJoin('return_records', 'return_records.loan_detail_id', '=', 'loan_details.id')
-            ->selectRaw("DATE_TRUNC('month', loans.loan_date) as month")
+            ->selectRaw("{$monthExpression} as month")
             ->selectRaw('COUNT(DISTINCT loans.id) as transaction_count')
             ->selectRaw('COALESCE(SUM(loan_details.quantity), 0) as borrowed_quantity')
             ->selectRaw('COALESCE(SUM(return_records.fine_amount), 0) as total_fines')
             ->when($startDate, fn ($query) => $query->whereDate('loans.loan_date', '>=', $startDate))
             ->when($endDate, fn ($query) => $query->whereDate('loans.loan_date', '<=', $endDate))
-            ->groupByRaw("DATE_TRUNC('month', loans.loan_date)")
+            ->groupByRaw($monthExpression)
             ->orderByDesc('month')
             ->get();
 

@@ -6,267 +6,192 @@
 @section('page-description', 'Kelola lokasi penyimpanan dan riwayat perpindahan buku.')
 
 @section('content')
-<div class="space-y-6">
 
-    {{-- Notifikasi --}}
-    @if(session('success'))
-        <div class="rounded-lg bg-green-100 px-4 py-3 text-green-800">
-            {{ session('success') }}
-        </div>
-    @endif
+{{-- Notifikasi --}}
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
-    @if(session('error'))
-        <div class="rounded-lg bg-red-100 px-4 py-3 text-red-800">
-            {{ session('error') }}
-        </div>
-    @endif
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
 
-    @if($errors->any())
-        <div class="rounded-lg bg-red-100 px-4 py-3 text-red-800">
-            <p class="font-semibold">Periksa kembali data berikut:</p>
-            <ul class="mt-2 list-disc pl-5">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+@if($errors->any())
+    <div class="alert alert-danger" role="alert">
+        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle me-2"></i>Periksa kembali data berikut:</div>
+        <ul class="mb-0 ps-3">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
 
-    {{-- Ringkasan --}}
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center gap-3">
-                <div class="rounded-lg bg-blue-100 p-3">
-                    <span class="material-symbols-outlined text-blue-700">
-                        menu_book
-                    </span>
+{{-- Ringkasan --}}
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="rounded-3 bg-primary bg-opacity-10 text-primary p-3 fs-4 lh-1">
+                    <i class="bi bi-book"></i>
                 </div>
                 <div>
-                    <p class="text-sm text-gray-500">Total Buku Terdaftar</p>
-                    <h2 class="text-2xl font-bold text-navy-primary">
-                        {{ $books->count() }}
-                    </h2>
+                    <div class="text-muted small">Total Buku Terdaftar</div>
+                    <h3 class="fw-bold mb-0">{{ $books->count() }}</h3>
                 </div>
             </div>
         </div>
-
-        <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center gap-3">
-                <div class="rounded-lg bg-green-100 p-3">
-                    <span class="material-symbols-outlined text-green-700">
-                        swap_horiz
-                    </span>
-                </div>
-                <div>
-                    <p class="text-sm text-gray-500">Total Riwayat Perpindahan</p>
-                    <h2 class="text-2xl font-bold text-navy-primary">
-                        {{ $transfers->total() }}
-                    </h2>
-                </div>
-            </div>
-        </div>
-
     </div>
 
-    {{-- Form Perpindahan --}}
-    <div class="rounded-xl border border-gray-200 bg-white shadow-sm">
-
-        <div class="border-b border-gray-200 px-5 py-4">
-            <h2 class="font-semibold text-navy-primary">
-                Form Perpindahan Buku
-            </h2>
-            <p class="mt-1 text-sm text-gray-500">
-                Pilih buku dan tentukan lokasi rak yang baru.
-            </p>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="rounded-3 bg-success bg-opacity-10 text-success p-3 fs-4 lh-1">
+                    <i class="bi bi-arrow-left-right"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Total Riwayat Perpindahan</div>
+                    <h3 class="fw-bold mb-0">{{ $transfers->total() }}</h3>
+                </div>
+            </div>
         </div>
+    </div>
+</div>
 
-        <form action="{{ route('book-transfers.store') }}"
-              method="POST"
-              class="space-y-5 p-5">
+{{-- Form Perpindahan --}}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-1 fw-semibold">Form Perpindahan Buku</h5>
+        <p class="text-muted small mb-0">Pilih buku dan tentukan lokasi rak yang baru.</p>
+    </div>
 
+    <div class="card-body p-4">
+        <form action="{{ route('book-transfers.store') }}" method="POST">
             @csrf
 
-            <div>
-                <label for="book_id"
-                       class="mb-2 block text-sm font-medium text-gray-700">
-                    Pilih Buku
-                </label>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label for="book_id" class="form-label fw-medium">Pilih Buku <span class="text-danger">*</span></label>
+                    <select name="book_id" id="book_id" required class="form-select">
+                        <option value="">-- Pilih Buku --</option>
+                        @foreach($books as $book)
+                            <option
+                                value="{{ $book->id }}"
+                                data-shelf="{{ $book->shelf->code ?? '-' }}"
+                                {{ old('book_id') == $book->id ? 'selected' : '' }}>
+                                {{ $book->title }} ({{ $book->code }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-                <select name="book_id"
-                        id="book_id"
-                        required
-                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+                <div class="col-md-6">
+                    <label class="form-label fw-medium">Lokasi Rak Saat Ini</label>
+                    <div id="current-shelf" class="form-control bg-light text-muted">
+                        Pilih buku terlebih dahulu.
+                    </div>
+                </div>
 
-                    <option value="">-- Pilih Buku --</option>
+                <div class="col-md-6">
+                    <label for="to_shelf_id" class="form-label fw-medium">Pindahkan Ke Rak <span class="text-danger">*</span></label>
+                    <select name="to_shelf_id" id="to_shelf_id" required class="form-select">
+                        <option value="">-- Pilih Rak Tujuan --</option>
+                        @foreach($shelves as $shelf)
+                            <option
+                                value="{{ $shelf->id }}"
+                                {{ old('to_shelf_id') == $shelf->id ? 'selected' : '' }}>
+                                {{ $shelf->code }} - {{ $shelf->location }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
 
-                    @foreach($books as $book)
-                        <option
-                            value="{{ $book->id }}"
-                            data-shelf="{{ $book->shelf->code ?? '-' }}"
-                            {{ old('book_id') == $book->id ? 'selected' : '' }}>
-
-                            {{ $book->title }} ({{ $book->code }})
-                        </option>
-                    @endforeach
-
-                </select>
-            </div>
-
-            <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">
-                    Lokasi Rak Saat Ini
-                </label>
-
-                <div id="current-shelf"
-                     class="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-gray-600">
-                    Pilih buku terlebih dahulu.
+                <div class="col-md-6">
+                    <label for="notes" class="form-label fw-medium">Catatan (Opsional)</label>
+                    <textarea name="notes"
+                              id="notes"
+                              rows="2"
+                              maxlength="500"
+                              placeholder="Contoh: Penataan ulang koleksi buku."
+                              class="form-control">{{ old('notes') }}</textarea>
                 </div>
             </div>
 
-            <div>
-                <label for="to_shelf_id"
-                       class="mb-2 block text-sm font-medium text-gray-700">
-                    Pindahkan Ke Rak
-                </label>
-
-                <select name="to_shelf_id"
-                        id="to_shelf_id"
-                        required
-                        class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
-
-                    <option value="">-- Pilih Rak Tujuan --</option>
-
-                    @foreach($shelves as $shelf)
-                        <option
-                            value="{{ $shelf->id }}"
-                            {{ old('to_shelf_id') == $shelf->id ? 'selected' : '' }}>
-
-                            {{ $shelf->code }} - {{ $shelf->location }}
-                        </option>
-                    @endforeach
-
-                </select>
-            </div>
-
-            <div>
-                <label for="notes"
-                       class="mb-2 block text-sm font-medium text-gray-700">
-                    Catatan (Opsional)
-                </label>
-
-                <textarea name="notes"
-                          id="notes"
-                          rows="3"
-                          maxlength="500"
-                          placeholder="Contoh: Penataan ulang koleksi buku."
-                          class="w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-blue-500 focus:outline-none">{{ old('notes') }}</textarea>
-            </div>
-
-            <div class="flex justify-end">
+            <div class="d-flex justify-content-end mt-4">
                 <button type="submit"
                         onclick="return confirm('Apakah Anda yakin ingin memindahkan buku ini?')"
-                        class="inline-flex items-center gap-2 rounded-lg bg-navy-primary px-5 py-3 text-sm font-medium text-white hover:bg-blue-800">
-
-                    <span class="material-symbols-outlined text-lg">
-                        swap_horiz
-                    </span>
-
-                    Proses Perpindahan
+                        class="btn btn-primary px-4">
+                    <i class="bi bi-arrow-left-right me-2"></i>Proses Perpindahan
                 </button>
             </div>
-
         </form>
     </div>
+</div>
 
-    {{-- Riwayat Perpindahan --}}
-    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-
-        <div class="border-b border-gray-200 px-5 py-4">
-            <h2 class="font-semibold text-navy-primary">
-                Riwayat Perpindahan Buku
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-500">
-                Catatan seluruh perpindahan lokasi buku.
-            </p>
-        </div>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm">
-
-                <thead class="bg-gray-50 text-gray-600">
-                    <tr>
-                        <th class="px-5 py-3">Tanggal</th>
-                        <th class="px-5 py-3">Buku</th>
-                        <th class="px-5 py-3">Rak Asal</th>
-                        <th class="px-5 py-3">Rak Tujuan</th>
-                        <th class="px-5 py-3">Petugas</th>
-                        <th class="px-5 py-3">Catatan</th>
-                    </tr>
-                </thead>
-
-                <tbody class="divide-y divide-gray-100">
-
-                    @forelse($transfers as $transfer)
-
-                        <tr class="hover:bg-gray-50">
-
-                            <td class="px-5 py-4 whitespace-nowrap">
-                                {{ $transfer->transferred_at->format('d/m/Y H:i') }}
-                            </td>
-
-                            <td class="px-5 py-4">
-                                <p class="font-medium text-navy-primary">
-                                    {{ $transfer->book->title ?? '-' }}
-                                </p>
-                                <p class="text-xs text-gray-500">
-                                    {{ $transfer->book->code ?? '-' }}
-                                </p>
-                            </td>
-
-                            <td class="px-5 py-4">
-                                {{ $transfer->fromShelf->code ?? '-' }}
-                            </td>
-
-                            <td class="px-5 py-4">
-                                <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-medium text-green-700">
-                                    {{ $transfer->toShelf->code ?? '-' }}
-                                </span>
-                            </td>
-
-                            <td class="px-5 py-4">
-                                {{ $transfer->officer->name ?? '-' }}
-                            </td>
-
-                            <td class="px-5 py-4">
-                                {{ $transfer->notes ?? '-' }}
-                            </td>
-
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="6"
-                                class="px-5 py-10 text-center text-gray-500">
-                                Belum ada riwayat perpindahan buku.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-
-            </table>
-        </div>
-
-        <div class="border-t border-gray-200 px-5 py-4">
-            {{ $transfers->links() }}
-        </div>
-
+{{-- Riwayat Perpindahan --}}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-1 fw-semibold">Riwayat Perpindahan Buku</h5>
+        <p class="text-muted small mb-0">Catatan seluruh perpindahan lokasi buku.</p>
     </div>
 
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Tanggal</th>
+                    <th>Buku</th>
+                    <th>Rak Asal</th>
+                    <th>Rak Tujuan</th>
+                    <th>Petugas</th>
+                    <th class="pe-4">Catatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($transfers as $transfer)
+                    <tr>
+                        <td class="ps-4 text-nowrap">
+                            {{ $transfer->transferred_at->format('d/m/Y H:i') }}
+                        </td>
+                        <td>
+                            <div class="fw-medium">{{ $transfer->book->title ?? '-' }}</div>
+                            <small class="text-muted">{{ $transfer->book->code ?? '-' }}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-secondary border">
+                                {{ $transfer->fromShelf->code ?? '-' }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                {{ $transfer->toShelf->code ?? '-' }}
+                            </span>
+                        </td>
+                        <td>{{ $transfer->officer->name ?? '-' }}</td>
+                        <td class="pe-4">{{ $transfer->notes ?? '-' }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            Belum ada riwayat perpindahan buku.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    @if($transfers->hasPages())
+        <div class="card-footer bg-white py-3">
+            {{ $transfers->links() }}
+        </div>
+    @endif
 </div>
 
 <script>
@@ -282,12 +207,10 @@
                 return;
             }
 
-            currentShelf.textContent =
-                'Rak saat ini: ' + selected.dataset.shelf;
+            currentShelf.textContent = 'Rak saat ini: ' + selected.dataset.shelf;
         }
 
         bookSelect.addEventListener('change', updateCurrentShelf);
-
         updateCurrentShelf();
     });
 </script>
