@@ -8,17 +8,29 @@ use App\Models\Book;
 use App\Models\Category;
 use App\Models\Shelf;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BookController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $books = Book::with(['category', 'shelf'])
-            ->latest()
-            ->paginate(10);
+        $search = $request->query('search');
 
-        return view('admin.books.index', compact('books'));
+        $books = Book::with(['category', 'shelf'])
+            ->when($search, function ($query, $search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('title', 'ilike', "%{$search}%")
+                        ->orWhere('author', 'ilike', "%{$search}%")
+                        ->orWhere('code', 'ilike', "%{$search}%")
+                        ->orWhere('isbn', 'ilike', "%{$search}%");
+                });
+            })
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.books.index', compact('books', 'search'));
     }
 
     public function create(): View

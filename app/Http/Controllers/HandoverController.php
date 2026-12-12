@@ -15,15 +15,15 @@ class HandoverController extends Controller
     public function index(): View
     {
         $approvedLoans = Loan::with(['user', 'details.book'])
-    ->where('status', 'disetujui')
-    ->whereDoesntHave('handover')
-    ->latest()
-    ->get();
+            ->where('status', 'disetujui')
+            ->whereDoesntHave('handover')
+            ->latest()
+            ->get();
 
         $handovers = Handover::with([
             'loan.user',
             'loan.details.book',
-            'officer'
+            'officer',
         ])
             ->latest('handed_over_at')
             ->paginate(10);
@@ -63,7 +63,6 @@ class HandoverController extends Controller
                         'Detail buku pada peminjaman ini tidak ditemukan.'
                     );
                 }
-
 
                 $lockedLoan->update([
                     'status' => 'dipinjam',

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->date('loan_date');
             $table->date('due_date');
             $table->enum('status', ['diajukan', 'disetujui', 'ditolak', 'dipinjam',
-'dikembalikan'])->default('diajukan');
+                'dikembalikan'])->default('diajukan');
             $table->text('notes')->nullable();
             $table->text('rejection_note')->nullable();
             $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();

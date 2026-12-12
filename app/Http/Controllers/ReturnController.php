@@ -6,8 +6,8 @@ use App\Models\Book;
 use App\Models\Loan;
 use App\Models\LoanDetail;
 use App\Models\ReturnRecord;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,11 +20,11 @@ class ReturnController extends Controller
         $loans = Loan::with([
             'user',
             'details.book',
-            'details.returnRecords'
+            'details.returnRecords',
         ])
-        ->where('status', 'dipinjam')
-        ->latest()
-        ->paginate(10, ['*'], 'active_page');
+            ->where('status', 'dipinjam')
+            ->latest()
+            ->paginate(10, ['*'], 'active_page');
 
         $lateLoansCount = Loan::where('status', 'dipinjam')
             ->whereDate('due_date', '<', today())
@@ -33,10 +33,10 @@ class ReturnController extends Controller
         $returnRecords = ReturnRecord::with([
             'loanDetail.loan.user',
             'loanDetail.book',
-            'officer'
+            'officer',
         ])
-        ->latest('returned_at')
-        ->paginate(10, ['*'], 'history_page');
+            ->latest('returned_at')
+            ->paginate(10, ['*'], 'history_page');
 
         return view('returns.index', compact(
             'loans',
@@ -52,7 +52,7 @@ class ReturnController extends Controller
         $loan->load([
             'user',
             'details.book',
-            'details.returnRecords'
+            'details.returnRecords',
         ]);
 
         return view('returns.show', compact('loan'));
@@ -101,8 +101,7 @@ class ReturnController extends Controller
 
                 if ($quantity > $remaining) {
                     throw ValidationException::withMessages([
-                        'quantities.' . $detail->id =>
-                            'Jumlah pengembalian melebihi sisa buku.',
+                        'quantities.'.$detail->id => 'Jumlah pengembalian melebihi sisa buku.',
                     ]);
                 }
 
@@ -113,8 +112,7 @@ class ReturnController extends Controller
                 // Pastikan stok tidak melebihi stok total
                 if ($book->stock_available + $quantity > $book->stock_total) {
                     throw ValidationException::withMessages([
-                        'quantities.' . $detail->id =>
-                            'Pengembalian melebihi batas stok total buku.',
+                        'quantities.'.$detail->id => 'Pengembalian melebihi batas stok total buku.',
                     ]);
                 }
 
@@ -147,8 +145,7 @@ class ReturnController extends Controller
 
             if ($totalReturnedNow === 0) {
                 throw ValidationException::withMessages([
-                    'quantities' =>
-                        'Masukkan minimal satu buku yang dikembalikan.',
+                    'quantities' => 'Masukkan minimal satu buku yang dikembalikan.',
                 ]);
             }
 

@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Loan;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class LoanController extends Controller
@@ -16,7 +18,7 @@ class LoanController extends Controller
     public function index(): View
     {
         /**
-         * @var \App\Models\User $user
+         * @var User $user
          */
         $user = Auth::user();
 
@@ -45,23 +47,23 @@ class LoanController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'due_date'      => ['required', 'date', 'after:today'],
-            'books'         => ['required', 'array', 'min:1'],
-            'books.*'       => ['exists:books,id'],
-            'quantities'    => ['array'],
-            'quantities.*'  => ['integer', 'min:1'],
-            'notes'         => ['nullable', 'string', 'max:500'],
+            'due_date' => ['required', 'date', 'after:today'],
+            'books' => ['required', 'array', 'min:1'],
+            'books.*' => ['exists:books,id'],
+            'quantities' => ['array'],
+            'quantities.*' => ['integer', 'min:1'],
+            'notes' => ['nullable', 'string', 'max:500'],
         ]);
 
         try {
             DB::transaction(function () use ($data) {
                 $loan = Loan::create([
-                    'loan_number' => 'LN-' . now()->format('Ymd') . '-' . strtoupper(\Illuminate\Support\Str::random(4)),
-                    'user_id'     => Auth::id(),
-                    'loan_date'   => now()->toDateString(),
-                    'due_date'    => $data['due_date'],
-                    'status'      => 'diajukan',
-                    'notes'       => $data['notes'] ?? null,
+                    'loan_number' => 'LN-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
+                    'user_id' => Auth::id(),
+                    'loan_date' => now()->toDateString(),
+                    'due_date' => $data['due_date'],
+                    'status' => 'diajukan',
+                    'notes' => $data['notes'] ?? null,
                 ]);
 
                 foreach ($data['books'] as $bookId) {
@@ -78,7 +80,7 @@ class LoanController extends Controller
                     }
 
                     $loan->details()->create([
-                        'book_id'  => $bookId,
+                        'book_id' => $bookId,
                         'quantity' => $quantity,
                     ]);
                 }
@@ -138,9 +140,9 @@ class LoanController extends Controller
                 }
 
                 $lockedLoan->update([
-                    'status'       => 'disetujui',
-                    'approved_by'  => Auth::id(),
-                    'approved_at'  => now(),
+                    'status' => 'disetujui',
+                    'approved_by' => Auth::id(),
+                    'approved_at' => now(),
                     'rejection_note' => null,
                 ]);
             });
@@ -173,7 +175,7 @@ class LoanController extends Controller
                 }
 
                 $lockedLoan->update([
-                    'status'        => 'ditolak',
+                    'status' => 'ditolak',
                     'rejection_note' => $data['rejection_note'],
                 ]);
             });

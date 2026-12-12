@@ -25,8 +25,8 @@ class Loan extends Model
     ];
 
     protected $casts = [
-        'loan_date'   => 'date',
-        'due_date'    => 'date',
+        'loan_date' => 'date',
+        'due_date' => 'date',
         'approved_at' => 'datetime',
     ];
 
