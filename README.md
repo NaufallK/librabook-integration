@@ -76,4 +76,36 @@ php vendor/bin/pint --test
 
 ## ERD dan pembagian kerja
 
-ERD tersedia di [`docs/erd.md`](docs/erd.md). Pembagian anggota dan tanggung jawab fitur ....
+ERD tersedia di [`docs/erd.md`](docs/erd.md). Pembagian anggota, branch kerja, serta tanggung jawab fitur pada proyek **LibraBook** adalah sebagai berikut:
+
+### 1. Anggota 1 (Ketua) — `[Isi Nama Anggota 1]`
+* **Branch:** `feature/setup-rbac-category-loan`
+* **Tanggung Jawab & Fitur:**
+  * **Setup & Database:** Inisialisasi repository GitHub, konfigurasi Laravel 13 + PostgreSQL, struktur tabel `roles` & `users`, serta `RoleSeeder` dan `UserSeeder`.
+  * **Autentikasi & RBAC:** Fitur register (otomatis role `anggota`), login, logout, serta pembatasan hak akses berbasis role menggunakan `RoleMiddleware`.
+  * **Master Kategori:** Pengelolaan data kategori buku (CRUD, validasi unik, dan proteksi hapus).
+  * **Transaksi T1 (Pengajuan Peminjaman):** Pengajuan peminjaman multi-buku dengan pola header-detail (`loans` & `loan_details`) serta pengecekan stok aman (`DB::transaction` & `lockForUpdate`).
+
+### 2. Anggota 2 — `[Isi Nama Anggota 2]`
+* **Branch:** `feature/layout-shelf-approval`
+* **Tanggung Jawab & Fitur:**
+  * **UI, Layout & Dashboard:** Penyusunan layout utama Blade berbasis Bootstrap 5 & Bootstrap Icons (CDN), halaman depan (`guest`), navigasi dinamis sesuai role, serta dashboard Petugas dan Anggota.
+  * **Master Rak:** Pengelolaan data rak penyimpanan buku (CRUD kode rak, lokasi, kapasitas, dan status aktif).
+  * **Transaksi T2 (Persetujuan & Penolakan Peminjaman):** Halaman approval petugas untuk menyetujui pengajuan (mengurangi `stock_available` secara atomik) atau menolak pengajuan beserta alasan (`rejection_note`).
+
+### 3. Anggota 3 — `[Isi Nama Anggota 3]`
+* **Branch:** `feature/book-handover`
+* **Tanggung Jawab & Fitur:**
+  * **Master Buku & Pengelolaan Stok:** Pengelolaan data katalog buku (CRUD), relasi foreign key ke kategori dan rak, pencarian (`ilike`) & pagination, serta validasi konsistensi stok total dan stok tersedia.
+  * **Transaksi T3 (Serah Terima Buku):** Pencatatan serah terima fisik buku untuk pengajuan berstatus `disetujui` menjadi `dipinjam` (dengan validasi `UNIQUE` pada `loan_id` untuk mencegah serah terima ganda).
+  * **Testing & Factories:** Pembuatan model factory (`CategoryFactory`, `ShelfFactory`, `BookFactory`) dan pengujian otomatis PHPUnit (`BookCrudTest`, `HandoverTest`).
+
+### 4. Anggota 4 — `[Isi Nama Anggota 4]`
+* **Branch:** `feature/return-transfer-report`
+* **Tanggung Jawab & Fitur:**
+  * **Transaksi T4 (Pengembalian Buku & Denda):** Pencatatan pengembalian buku secara bertahap maupun penuh (`return_records`), pemulihan stok tersedia, dan perhitungan denda keterlambatan otomatis (`Rp1.000/buku/hari`).
+  * **Transaksi T5 (Perpindahan Rak Buku):** Fitur mutasi buku antar rak (`book_transfers`) dengan validasi rak aktif, kecukupan kapasitas rak tujuan, dan syarat seluruh eksemplar buku tersedia.
+  * **Laporan & Rekapitulasi:** Halaman laporan berbasis Query Builder (`join`, `SUM`, `COUNT`, `groupBy`, `DATE_TRUNC`) untuk daftar peminjaman, riwayat pengembalian/denda, dan rekap bulanan.
+  * **Dokumentasi & Integrasi:** Penyusunan diagram ERD (`docs/erd.md`), dokumentasi `README.md`, serta review Pull Request.
+
+
